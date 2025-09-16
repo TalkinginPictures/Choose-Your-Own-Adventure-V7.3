@@ -1,0 +1,130 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+
+export default function AdventureGame() {
+  const [playerName, setPlayerName] = useState("");
+  const [nameSubmitted, setNameSubmitted] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const questions = [
+    {
+      question: "What will you wear on your adventure?",
+      options: ["Knight Armour", "Pirate Outfit", "Wizard Robe", "Ninja Suit", "Space Suit", "Jungle Explorer Gear", "Royal Clothes", "Superhero Costume", "Pajamas"]
+    },
+    {
+      question: "What will be your trusty companion?",
+      options: ["Dog", "Cat", "Dragon", "Owl", "Monkey", "Horse", "Robot", "Unicorn", "Snail"]
+    },
+    {
+      question: "What weapon or tool will you take?",
+      options: ["Magic Wand", "Sword", "Bow & Arrow", "Shield", "Laser Blaster", "Slingshot", "Net", "Spell Book", "Frying Pan"]
+    },
+    {
+      question: "Who will be your main enemy?",
+      options: ["Evil Wizard", "Sneaky Thief", "Ferocious Dragon", "Giant Troll", "Alien Overlord", "Angry Pirate", "Mad Scientist", "Mischievous Ghost", "Evil Twin"]
+    },
+    {
+      question: "Where will your adventure take place?",
+      options: ["Haunted Castle", "Deep Space", "Dark Forest", "Desert Wasteland", "Underwater City", "Volcano", "Snowy Mountain", "Secret Lab", "Candy Land"]
+    },
+    {
+      question: "What is the great challenge you must overcome?",
+      options: ["Solve a Riddle", "Cross a River", "Escape a Trap", "Defeat a Monster", "Sneak Past Guards", "Build a Raft", "Win a Dance Battle", "Cook a Feast", "Race to the Finish"]
+    },
+    {
+      question: "What is your reward at the end?",
+      options: ["Treasure Chest", "Golden Crown", "Legendary Sword", "Magic Potion", "Wish Granted", "Party with Friends", "Flying Pet", "Your Own Castle", "Eternal Glory"]
+    }
+  ];
+
+  const handleChoice = (option) => {
+    const updatedAnswers = [...answers];
+    updatedAnswers[currentQuestion] = option;
+    setAnswers(updatedAnswers);
+    speakChoice(option);
+    setTimeout(() => {
+      setCurrentQuestion(currentQuestion + 1);
+    }, 700);
+  };
+
+  const speakChoice = (text) => {
+    const utterance = new SpeechSynthesisUtterance(`${text}! Good choice!`);
+    utterance.pitch = 1.2;
+    utterance.rate = 1;
+    utterance.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
+    speechSynthesis.speak(utterance);
+  };
+
+  const speakSummary = (story) => {
+    const utterance = new SpeechSynthesisUtterance(story);
+    utterance.pitch = 1.1;
+    utterance.rate = 1;
+    utterance.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
+    speechSynthesis.speak(utterance);
+  };
+
+  const generateStory = () => {
+    const story = `Meet ${playerName}! Wearing ${answers[0]}, with a trusty ${answers[1]}, carrying a ${answers[2]}. They faced ${answers[3]} in the ${answers[4]}. They had to ${answers[5]} before finally winning ${answers[6]}!`;
+    return story;
+  };
+
+  if (!nameSubmitted) {
+    return (
+      <div className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-purple-500 to-indigo-600 text-white">
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="backdrop-blur-xl p-8 rounded-2xl shadow-xl text-center">
+          <h1 className="text-3xl mb-4 font-bold">Welcome to the Adventure!</h1>
+          <input
+            className="p-3 rounded-xl text-black text-lg"
+            placeholder="Enter your name..."
+            value={playerName}
+            onChange={(e) => setPlayerName(e.target.value)}
+          />
+          <button
+            className="mt-4 px-4 py-2 bg-pink-500 hover:bg-pink-600 rounded-xl text-white font-bold"
+            onClick={() => playerName && setNameSubmitted(true)}
+          >Start</button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (currentQuestion >= questions.length) {
+    const story = generateStory();
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-700 text-white flex flex-col items-center p-6">
+        <h1 className="text-3xl font-bold mb-4">Your Adventure Summary</h1>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-lg max-w-2xl text-center">
+          <p className="text-lg mb-6">{story}</p>
+          <div className="grid grid-cols-3 gap-4">
+            {answers.map((ans, i) => (
+              <div key={i} className="bg-white/20 p-2 rounded-xl text-sm">{ans}</div>
+            ))}
+          </div>
+          <button className="mt-6 px-4 py-2 bg-pink-500 hover:bg-pink-600 rounded-xl" onClick={() => speakSummary(story)}>🔊 Hear Your Story</button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-6">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="backdrop-blur-xl p-8 rounded-2xl shadow-xl max-w-3xl w-full">
+        <h2 className="text-2xl font-bold text-center mb-4">{questions[currentQuestion].question}</h2>
+        <div className="grid grid-cols-3 gap-4">
+          {questions[currentQuestion].options.map((option, index) => (
+            <motion.button
+              key={index}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="bg-white/20 p-4 rounded-xl hover:bg-white/30 shadow-md"
+              onClick={() => handleChoice(option)}
+            >
+              {option}
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
